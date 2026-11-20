@@ -68,12 +68,11 @@ print("\n===== SIMULAÇÃO DE ECONOMIA DE ENERGIA =====")
 print(f"Aparelho de maior consumo: {maior_consumo[0]}")
 K = 32
 horas_reduzidas = (K % 3) + 1
-
-print(f"Redução de uso: {horas_reduzidas}")
+reducao = float(input(f"Redução de uso: "))
 
 # Calcular economia
 economia_diaria = (potencia * horas_reduzidas) / 1000
 economia_mensal = economia_diaria * 30
-tarifa = float(input("Digite o valor do kWh em R$: "))
+tarifa = 0.947
 economia_reais = economia_mensal * tarifa
 print(f"Economia estimada: R$ {economia_reais:.2f}")
