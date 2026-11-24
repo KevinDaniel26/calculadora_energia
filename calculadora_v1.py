@@ -202,7 +202,12 @@ def main():
         opcao = exibir_menu()
        
         if opcao == "1":
-            print("Opção 1 selecionada: Cadastrar Aparelhos")
+            print("Opção 1 selecionada: Cadastrar Aparelhos\n")
+            print(f"{'APARELHO':<25} {'POTÊNCIA (W)':<15} {'HORAS/DIA':<10}")
+            print("-" * 50)
+            for ap in meus_aparelhos: # [IA] Correção do erro: iteração correta na lista de dicionários em vez de chamar a função inicializadora
+                print(f"{ap['nome']:<25} {ap['potencia']:<15} {ap['horas']:<10}")
+            print('-'*50)
             nome = input("Nome do aparelho: ")
             try:
                 potencia = float(input("Potência em Watts (W): "))
@@ -250,17 +255,18 @@ def main():
 
         elif opcao == "7":
             print("Opção 7 selecionada: Alterar horas de utilização")
+            print("-" * 50)
+            print(f"{'APARELHO':<25} {'POTÊNCIA (W)':<15} {'HORAS/DIA':<10}")
+            print("-" * 50)
+            for ap in meus_aparelhos: # [IA] Correção do erro: iteração correta na lista de dicionários em vez de chamar a função inicializadora
+                print(f"{ap['nome']:<25} {ap['potencia']:<15} {ap['horas']:<10}")
+            print('-'*50)    
             alterar_horas_utilizacao(meus_aparelhos)
             pausar()
 
         elif opcao == "8":
             print("Opção 8 selecionada: Simular economia de energia")
             simular_economia(meus_aparelhos)
-            pausar()
-
-        elif opcao == "9":
-            print("Opção 9 selecionada: Executar testes")
-            # Adicione sua lógica de testes aqui se houver
             pausar()
 
         elif opcao == "0":
