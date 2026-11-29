@@ -39,13 +39,13 @@ def aparelhos_iniciais():
     lista = []
     dados = [
         ("Estabilizador", 440, 8),
-        ("TV Smart", 100, 3),
-        ("Geladeira", 150, 24),
+        ("TV Smart", 100, 4),
+        ("Geladeira", 63.75, 24),
         ("Microondas", 1250, 0.5),# 30 min/dia
         ("TV Samsung AU7700", 175, 8),
-        ("Ventilador", 50, 10),
+        ("Ventilador", 45, 10),
         ("Modem", 24, 24),
-        ("Ar condicionado", 2000, 5),
+        ("Ar condicionado", 152, 5),
         ("Carregador Motorola", 125, 1.5),# 1h30/dia
         ("Notebook Lenovo", 170, 1),
     ]
