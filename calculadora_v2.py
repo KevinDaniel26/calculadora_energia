@@ -45,7 +45,7 @@ def aparelhos_iniciais():
         ("TV Samsung AU7700", 175, 8),
         ("Ventilador", 45, 10),
         ("Modem", 24, 24),
-        ("Ar condicionado", 152, 5),
+        ("Ar condicionado", 760, 5),
         ("Carregador Motorola", 125, 1.5),# 1h30/dia
         ("Notebook Lenovo", 170, 1),
     ]
