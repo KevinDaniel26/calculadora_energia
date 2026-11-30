@@ -155,7 +155,6 @@ def simular_economia(dados):
 
     print("\n===== SIMULAÇÃO DE ECONOMIA DE ENERGIA =====")
     print(f"Aparelho de maior consumo: {maior_consumo[0]}")
-    K = 32
     horas_reduzidas = (K % 3) + 1
     
     try:
