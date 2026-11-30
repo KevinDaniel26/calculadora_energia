@@ -110,18 +110,27 @@ def alterar_horas_utilizacao(dados):
     nome_busca = input("Digite o nome do aparelho que deseja alterar as horas de utilização: ")
     encontrado = False
     for i in range(len(dados)):
-        if dados[i]["nome"].lower() == nome_busca.lower(): # [IA] Correção do erro: acesso adaptado para dicionário
+        if dados[i]["nome"].lower() == nome_busca.lower():
             encontrado = True
             print(f"Aparelho encontrado: {dados[i]['nome']} - Horas de utilização: {dados[i]['horas']}h")
-            nova_hora = float(input("Digite a nova quantidade de horas de utilização: "))
-            
-            # [IA] Correção do erro: validação rápida para evitar horas inválidas na alteração
-            ok, motivo = validar_aparelho(dados[i]["potencia"], nova_hora)
-            if not ok:
-                print(f"Erro: {motivo}")
-                return
 
-            dados[i]["horas"] = nova_hora # [IA] Correção do erro: atualização correta da chave no dicionário
+            # Repete até o usuário digitar um número válido
+            while True:
+                entrada = input("Digite a nova quantidade de horas de utilização: ").strip()
+                try:
+                    nova_hora = float(entrada.replace(",", "."))
+                except ValueError:
+                    print("Erro: digite apenas números (ex.: 2 ou 2.5).")
+                    continue
+
+                ok, motivo = validar_aparelho(dados[i]["potencia"], nova_hora)
+                if not ok:
+                    print(f"Erro: {motivo}")
+                    continue
+
+                break  # valor numérico e válido
+
+            dados[i]["horas"] = nova_hora
             print(f"Novo valor de horas de utilização para {dados[i]['nome']}: {dados[i]['horas']}h")
             break
     if not encontrado:
