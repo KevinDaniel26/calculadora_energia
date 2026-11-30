@@ -183,7 +183,6 @@ def exibir_menu():
     print("     6. Exibir ranking de consumo")
     print("     7. Alterar horas de utilização")
     print("     8. Simular economia de energia")
-    print("     9. Executar testes")
     print("     0. Sair")
     print("=" * 45)
     return input("Escolha uma opção: ").strip()
