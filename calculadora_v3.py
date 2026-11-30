@@ -1,11 +1,9 @@
-
-
 import importlib
 import sys
 import tkinter as tk
 from tkinter import ttk, messagebox, simpledialog
 
-NOME_MODULO = "calculadora_energia"   # <-- troque pelo nome do seu arquivo (sem .py)
+NOME_MODULO = "calculadora"   # <-- nome do arquivo do primeiro código (sem .py), na mesma pasta
 
 try:
     ce = importlib.import_module(NOME_MODULO)
@@ -20,6 +18,9 @@ except ImportError:
     sys.exit(1)
 
 
+# ======================================================================
+# INTERFACE GRÁFICA
+# ======================================================================
 COR_FUNDO = "#f4f6f8"
 COR_DESTAQUE = "#1f6feb"
 COR_BARRA = "#f5a623"
@@ -29,16 +30,16 @@ class App(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title("Calculadora da Conta de Energia")
-        self.geometry("760x560")
-        self.minsize(700, 520)
+        self.geometry("800x600")
+        self.minsize(760, 560)
         self.configure(bg=COR_FUNDO)
 
-        # Mesma lista de aparelhos que o programa original usa
         self.aparelhos = ce.aparelhos_iniciais()
 
         estilo = ttk.Style(self)
         estilo.configure("TNotebook.Tab", padding=(14, 6))
-        estilo.configure("Titulo.TLabel", font=("Segoe UI", 15, "bold"), background=COR_FUNDO)
+        estilo.configure("Titulo.TLabel", font=("Segoe UI", 15, "bold"),
+                         background=COR_FUNDO)
 
         ttk.Label(self, text="⚡ Calculadora da Conta de Energia",
                   style="Titulo.TLabel").pack(pady=(12, 6))
@@ -55,11 +56,20 @@ class App(tk.Tk):
         self.atualizar_tudo()
 
     # ------------------------------------------------------------------
-    # ABA 1 - APARELHOS (opções 1, 2 e 7 do menu)
+    # ABA 1 - APARELHOS (opções 1, 2 e 7)
     # ------------------------------------------------------------------
     def _montar_aba_aparelhos(self):
         aba = ttk.Frame(self.abas, padding=10)
         self.abas.add(aba, text="Aparelhos")
+
+        # Formulário e botão ficam embaixo (empacotados primeiro) para nunca sumirem
+        form = ttk.LabelFrame(aba, text="Cadastrar novo aparelho", padding=10)
+        form.pack(side="bottom", fill="x", pady=(10, 0))
+
+        barra = ttk.Frame(aba)
+        barra.pack(side="bottom", fill="x", pady=(6, 0))
+        ttk.Button(barra, text="Alterar horas do selecionado (duplo clique)",
+                   command=self.alterar_horas).pack(side="left")
 
         colunas = ("nome", "potencia", "horas", "consumo")
         self.tabela = ttk.Treeview(aba, columns=colunas, show="headings", height=11)
@@ -68,18 +78,10 @@ class App(tk.Tk):
         larguras = {"nome": 230, "potencia": 110, "horas": 90, "consumo": 150}
         for c in colunas:
             self.tabela.heading(c, text=titulos[c])
-            self.tabela.column(c, width=larguras[c], anchor="w" if c == "nome" else "center")
-        self.tabela.pack(fill="both", expand=True)
+            self.tabela.column(c, width=larguras[c],
+                               anchor="w" if c == "nome" else "center")
+        self.tabela.pack(side="top", fill="both", expand=True)
         self.tabela.bind("<Double-1>", lambda e: self.alterar_horas())
-
-        barra = ttk.Frame(aba)
-        barra.pack(fill="x", pady=(6, 0))
-        ttk.Button(barra, text="Alterar horas do selecionado (duplo clique)",
-                   command=self.alterar_horas).pack(side="left")
-
-        # Formulário de cadastro
-        form = ttk.LabelFrame(aba, text="Cadastrar novo aparelho", padding=10)
-        form.pack(fill="x", pady=(10, 0))
 
         self.var_nome = tk.StringVar()
         self.var_pot = tk.StringVar()
@@ -105,7 +107,6 @@ class App(tk.Tk):
             messagebox.showerror("Erro", "Digite valores numéricos válidos para potência e horas.")
             return
 
-        # Usa a mesma validação do código original
         ok, motivo = ce.validar_aparelho(potencia, horas)
         if not ok:
             messagebox.showerror("Entrada inválida", motivo)
@@ -127,7 +128,7 @@ class App(tk.Tk):
 
         nova = simpledialog.askfloat(
             "Alterar horas de utilização",
-            f"{ap['nome']}\nHoras atuais: {ap['horas']}h\n\nNova quantidade de horas por dia:",
+            f"{ap['nome']}\nHoras atuais: {ap['horas']:g}h\n\nNova quantidade de horas por dia:",
             parent=self,
         )
         if nova is None:
@@ -142,7 +143,7 @@ class App(tk.Tk):
         self.atualizar_tudo()
 
     # ------------------------------------------------------------------
-    # ABA 2 - CONSUMO / CONTA (opções 3, 4 e 5 do menu)
+    # ABA 2 - CONSUMO / CONTA (opções 3, 4 e 5)
     # ------------------------------------------------------------------
     def _montar_aba_conta(self):
         aba = ttk.Frame(self.abas, padding=20)
@@ -166,7 +167,8 @@ class App(tk.Tk):
         aba.columnconfigure(1, weight=1)
 
     def _linha_resumo(self, pai, linha, texto):
-        ttk.Label(pai, text=texto, font=("Segoe UI", 11)).grid(row=linha, column=0, sticky="w", pady=4)
+        ttk.Label(pai, text=texto, font=("Segoe UI", 11)).grid(
+            row=linha, column=0, sticky="w", pady=4)
         valor = ttk.Label(pai, text="-", font=("Segoe UI", 12, "bold"))
         valor.grid(row=linha, column=1, sticky="e", pady=4)
         return valor
@@ -181,7 +183,8 @@ class App(tk.Tk):
         self.lbl_real_kwh.config(text=f"{ce.CONSUMO_REAL_KWH:.2f} kWh")
         self.lbl_real.config(text=f"R$ {ce.VALOR_REAL_FATURA:.2f}")
         self.lbl_tarifa.config(text=f"R$ {ce.TARIFA_KWH:.4f} / kWh")
-        self.lbl_dif.config(text=f"{dif:+.2f}%", foreground="#c0392b" if dif > 0 else "#1e8449")
+        self.lbl_dif.config(text=f"{dif:+.2f}%",
+                            foreground="#c0392b" if dif > 0 else "#1e8449")
 
         if dif > 0:
             self.lbl_dif_texto.config(text="A estimativa ficou ACIMA do valor real da fatura.")
@@ -191,7 +194,7 @@ class App(tk.Tk):
             self.lbl_dif_texto.config(text="A estimativa é igual ao valor real da fatura.")
 
     # ------------------------------------------------------------------
-    # ABA 3 - RANKING (opção 6 do menu)
+    # ABA 3 - RANKING (opção 6)
     # ------------------------------------------------------------------
     def _montar_aba_ranking(self):
         aba = ttk.Frame(self.abas, padding=10)
@@ -224,13 +227,12 @@ class App(tk.Tk):
                           text=f"{i + 1}º  {nome}")
             comprimento = max(2, int(espaco_barra * consumo / maximo))
             c.create_rectangle(x_barra, y, x_barra + comprimento, y + 20,
-                               fill=COR_BARRA if i else COR_DESTAQUE, outline="")
+                               fill=COR_DESTAQUE if i == 0 else COR_BARRA, outline="")
             c.create_text(x_barra + comprimento + 6, y + 10, anchor="w",
                           font=("Segoe UI", 10, "bold"), text=f"{consumo:.2f} kWh")
-        c.configure(scrollregion=(0, 0, largura, 12 + len(ranking) * altura_linha))
 
     # ------------------------------------------------------------------
-    # ABA 4 - SIMULAR ECONOMIA (opção 8 do menu)
+    # ABA 4 - SIMULAR ECONOMIA (opção 8)
     # ------------------------------------------------------------------
     def _montar_aba_economia(self):
         aba = ttk.Frame(self.abas, padding=20)
@@ -239,9 +241,9 @@ class App(tk.Tk):
         self.lbl_maior = ttk.Label(aba, text="", font=("Segoe UI", 12, "bold"))
         self.lbl_maior.grid(row=0, column=0, columnspan=3, sticky="w", pady=(0, 14))
 
-        self.horas_sugeridas = (ce.K % 3) + 1   # mesma regra do código original
-        ttk.Label(aba, text=f"Redução de uso diária em horas (sugestão {self.horas_sugeridas}h):").grid(
-            row=1, column=0, sticky="w")
+        self.horas_sugeridas = (ce.K % 3) + 1
+        ttk.Label(aba, text=f"Redução de uso diária em horas (sugestão {self.horas_sugeridas}h):"
+                  ).grid(row=1, column=0, sticky="w")
         self.var_reducao = tk.StringVar(value=str(self.horas_sugeridas))
         ttk.Entry(aba, textvariable=self.var_reducao, width=8).grid(row=1, column=1, padx=8)
         ttk.Button(aba, text="Simular", command=self.simular).grid(row=1, column=2)
@@ -271,8 +273,9 @@ class App(tk.Tk):
         try:
             reducao = float(self.var_reducao.get().replace(",", "."))
         except ValueError:
-            reducao = self.horas_sugeridas   # igual ao original: usa a sugestão se inválido
-            self.var_reducao.set(str(reducao))
+            messagebox.showerror("Erro", "Digite apenas números (ex.: 2 ou 2.5).")
+            self.lbl_resultado.config(text="")
+            return
 
         if reducao <= 0:
             messagebox.showerror("Erro", "A redução deve ser maior que 0.")
@@ -280,7 +283,7 @@ class App(tk.Tk):
         if reducao > ap["horas"]:
             messagebox.showwarning(
                 "Atenção",
-                f"{ap['nome']} é usado {ap['horas']}h por dia. "
+                f"{ap['nome']} é usado {ap['horas']:g}h por dia. "
                 "A redução não pode ser maior que isso.")
             return
 
